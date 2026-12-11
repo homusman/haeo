@@ -32,7 +32,8 @@ class BenefitDiscount:
 
     def at(self, hours: float) -> float:
         """Weight at a point, including the terminal energy valuation."""
-        return self.floor + (1 - self.floor) * float(np.exp2(-max(0.0, hours - self.full_weight_hours) / self.half_life_hours))
+        elapsed = max(0.0, hours - self.full_weight_hours)
+        return self.floor + (1 - self.floor) * float(np.exp2(-elapsed / self.half_life_hours))
 
     def intervals(self, boundaries: Sequence[float]) -> NDArray[np.float64]:
         """Integrate weights so splitting a constant-flow interval cannot change benefit."""
@@ -50,7 +51,7 @@ def benefit_discount(settings: Mapping[str, object]) -> BenefitDiscount | None:
     if not settings.get(CONF_BENEFIT_TIME_DISCOUNT_ENABLED, False):
         return None
     values = {
-        key.removeprefix("benefit_discount_"): float(cast(float, settings.get(key, default)))
+        key.removeprefix("benefit_discount_"): float(cast("float", settings.get(key, default)))
         for key, (default, _, _) in BENEFIT_DISCOUNT_NUMERIC_OPTIONS.items()
     }
     return BenefitDiscount(**values)

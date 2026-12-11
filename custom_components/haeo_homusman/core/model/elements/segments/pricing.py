@@ -83,7 +83,10 @@ class PricingSegment(Segment):
         costs = [LinearArray.zeros(self._n_periods)]
         if self.price is not None:
             costs.append(self.total_power_in * self.price * self.periods)
-        costs.extend(self.power_in[tag] * price * self.periods for tag, price in self._tag_prices.items() if tag in self.power_in)
+        costs.extend(
+            self.power_in[tag] * price * self.periods
+            for tag, price in self._tag_prices.items() if tag in self.power_in
+        )
         return LinearArray.sum_of(costs)
 
     @cost

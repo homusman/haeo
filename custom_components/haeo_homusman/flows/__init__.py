@@ -111,7 +111,12 @@ def get_hub_options_schema(config_entry: ConfigEntry, preset_labels: Mapping[str
         ),
         SectionDefinition(
             key=HUB_SECTION_ADVANCED,
-            fields=(CONF_DEBOUNCE_SECONDS, CONF_ADVANCED_MODE, CONF_RELAX_INFEASIBLE, CONF_PLAN_GATE_ENABLED, CONF_PLAN_ACCEPTANCE_THRESHOLD, *CORRECTION_NUMERIC_OPTIONS, CONF_FORECAST_CONFIDENCE_ENABLED, CONF_SPIKE_SUPPRESSION_ENABLED, *TARIFF_NUMERIC_OPTIONS, CONF_BENEFIT_TIME_DISCOUNT_ENABLED, *BENEFIT_DISCOUNT_NUMERIC_OPTIONS, CONF_RECORD_FORECASTS),
+            fields=(
+                CONF_DEBOUNCE_SECONDS, CONF_ADVANCED_MODE, CONF_RELAX_INFEASIBLE,
+                CONF_PLAN_GATE_ENABLED, CONF_PLAN_ACCEPTANCE_THRESHOLD, *CORRECTION_NUMERIC_OPTIONS,
+                CONF_FORECAST_CONFIDENCE_ENABLED, CONF_SPIKE_SUPPRESSION_ENABLED, *TARIFF_NUMERIC_OPTIONS,
+                CONF_BENEFIT_TIME_DISCOUNT_ENABLED, *BENEFIT_DISCOUNT_NUMERIC_OPTIONS, CONF_RECORD_FORECASTS,
+            ),
             collapsed=True,
         ),
     )
@@ -168,7 +173,11 @@ def get_hub_options_schema(config_entry: ConfigEntry, preset_labels: Mapping[str
                 bool,
             ),
             CONF_BENEFIT_TIME_DISCOUNT_ENABLED: (
-                vol.Required(CONF_BENEFIT_TIME_DISCOUNT_ENABLED, default=advanced_data.get(CONF_BENEFIT_TIME_DISCOUNT_ENABLED, False)), bool,
+                vol.Required(
+                    CONF_BENEFIT_TIME_DISCOUNT_ENABLED,
+                    default=advanced_data.get(CONF_BENEFIT_TIME_DISCOUNT_ENABLED, False),
+                ),
+                bool,
             ),
             CONF_SPIKE_SUPPRESSION_ENABLED: (
                 vol.Required(CONF_SPIKE_SUPPRESSION_ENABLED, default=advanced_data.get(CONF_SPIKE_SUPPRESSION_ENABLED, False)),
@@ -177,7 +186,9 @@ def get_hub_options_schema(config_entry: ConfigEntry, preset_labels: Mapping[str
             **{
                 key: (vol.Required(key, default=advanced_data.get(key, default)),
                       vol.All(vol.Coerce(float), vol.Range(min=minimum, max=maximum)))
-                for key, (default, minimum, maximum) in (TARIFF_NUMERIC_OPTIONS | CORRECTION_NUMERIC_OPTIONS | BENEFIT_DISCOUNT_NUMERIC_OPTIONS).items()
+                for key, (default, minimum, maximum) in (
+                    TARIFF_NUMERIC_OPTIONS | CORRECTION_NUMERIC_OPTIONS | BENEFIT_DISCOUNT_NUMERIC_OPTIONS
+                ).items()
             },
             CONF_RECORD_FORECASTS: (
                 vol.Required(

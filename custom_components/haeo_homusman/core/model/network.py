@@ -363,9 +363,13 @@ class Network:
                 costs[name, ""] = costs.get((name, ""), 0.0) + float(delta)
             if period_weights is not None:
                 if (timed := element.economic_cost_by_period()) is not None:
-                    costs[name, ""] = costs.get((name, ""), 0.0) + float(np.dot(timed.value(solution), period_weights - 1))
+                    timed_delta = float(np.dot(timed.value(solution), period_weights - 1))
+                    costs[name, ""] = costs.get((name, ""), 0.0) + timed_delta
                 if tariff_adjustments is not None and name in tariff_adjustments and isinstance(element, Connection):
-                    delta = np.dot(element.total_power_in.value(solution) * self.periods * (period_weights - 1), tariff_adjustments[name])
+                    delta = np.dot(
+                        element.total_power_in.value(solution) * self.periods * (period_weights - 1),
+                        tariff_adjustments[name],
+                    )
                     costs[name, ""] = costs.get((name, ""), 0.0) + float(delta)
         return costs
 
