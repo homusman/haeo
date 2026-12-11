@@ -427,3 +427,105 @@ def test_grid_reference_survives_extensions_without_spending_battery_budget() ->
     summary = correction_summary((1800., 3600., 7200.), actions, reference, {})
     assert set(summary) == {"battery"}
     assert summary["battery"]["energy_kwh"] == pytest.approx(0.025)
+
+
+@pytest.mark.parametrize("late,accepted", [(False, True), (True, False)])
+def test_direct_discount_changes_only_gate_not_candidate_or_retained_solve(monkeypatch, late, accepted) -> None:
+    from custom_components.haeo_homusman.coordinator import plan_acceptance
+
+    periods = (0.5, 11.5, 0.5)
+    candidate = make_battery_network(periods=periods)
+    incumbent = make_battery_network(periods=periods)
+    prices = np.array([0.0, 0.0, -0.1] if late else [-0.1, 0.0, 0.0])
+    for network in (candidate, incumbent):
+        network.elements["battery:discharge"]._segments["pricing"].price = prices.copy()
+    cost = candidate.optimize()
+    actions = candidate.action_snapshot()
+    monkeypatch.setattr(plan_acceptance, "build_network", lambda *args, **kwargs: incumbent)
+    boundaries = (0.0, 1800.0, 43200.0, 45000.0)
+    result = plan_acceptance.assess_plan(
+        {}, tuple(p * 3600 for p in periods), boundaries, actions, cost, boundaries,
+        {key: (0.0, 0.0, 0.0) for key in actions}, 0.1, candidate,
+        discount=plan_acceptance.BenefitDiscount(1.0, 6.0, 0.0),
+    )
+    assert cost == pytest.approx(-0.25)
+    assert (result.continuation is None) is accepted
+    assert result.incumbent_cost == pytest.approx(0.0)
+    assert result.benefit_before_time_discount == pytest.approx(0.25)
+    assert result.benefit == pytest.approx(0.25 if not late else 0.0682, abs=0.001)
+    assert candidate.action_snapshot() == actions
+    np.testing.assert_array_equal(candidate.elements["battery:discharge"]._segments["pricing"].price, prices)
+
+
+def test_discount_integrates_variable_intervals_and_preserves_signed_costs() -> None:
+    from custom_components.haeo_homusman.coordinator.plan_acceptance import BenefitDiscount, benefit_discount
+
+    discount = BenefitDiscount(1.0, 6.0, 0.1)
+    coarse = discount.intervals((0.0, 13 * 3600.0))[0]
+    boundaries = (0.0, 1800.0, 3600.0, 7 * 3600.0, 13 * 3600.0)
+    fine = discount.intervals(boundaries)
+    assert np.dot(fine, np.diff(boundaries)) / boundaries[-1] == pytest.approx(coarse)
+    assert fine[0] == pytest.approx(1.0)
+    assert fine[1] == pytest.approx(1.0)
+    assert discount.at(7) == pytest.approx(0.55)
+    assert discount.at(13) == pytest.approx(0.325)
+    assert BenefitDiscount(0.0, 1.0, 1.0).intervals(boundaries) == pytest.approx(np.ones(4))
+    assert benefit_discount({}) is None
+    assert benefit_discount({"benefit_time_discount_enabled": True}) == BenefitDiscount(1.0, 6.0, 0.0)
+    network = make_battery_network(periods=(1.0, 1.0))
+    network.optimize()
+    before = network.action_snapshot()
+    raw = network.primary_cost_by_element()
+    weighted = network.primary_cost_by_element(period_weights=np.array([1.0, 0.25]))
+    # Discount economic cycle charges/revenue, never the battery constraint penalty.
+    assert weighted["battery", "SoC limits"] == raw["battery", "SoC limits"]
+    assert weighted["battery:discharge", ""] == pytest.approx(-0.05)
+    assert network.action_snapshot() == before
+
+
+def test_direct_discount_does_not_discount_soc_penalty_or_bypass_infeasibility(monkeypatch) -> None:
+    from custom_components.haeo_homusman.coordinator import plan_acceptance
+
+    candidate = make_battery_network(initial_charge=0.1, min_charge=0.1, charge_limit_cost=10.0)
+    candidate.optimize()
+    raw = candidate.primary_cost_by_element()
+    discounted = candidate.primary_cost_by_element(period_weights=np.zeros(1), terminal_weight=0.0)
+    assert discounted["battery", "SoC limits"] == raw["battery", "SoC limits"]
+    incumbent = make_battery_network()
+    monkeypatch.setattr(plan_acceptance, "build_network", lambda *args, **kwargs: incumbent)
+    result = plan_acceptance.assess_plan(
+        {}, (3600.0,), (0.0, 3600.0), candidate.action_snapshot(), 0.0,
+        (0.0, 3600.0), {"battery:discharge": (99.0,), "battery:charge": (0.0,)}, 100,
+        candidate, discount=plan_acceptance.BenefitDiscount(0.0, 0.1, 0.0),
+    )
+    assert result.reason == "incumbent_infeasible"
+    assert result.continuation is None
+
+
+def test_direct_discount_applies_after_tariff_adjustment_and_to_policy_and_tag_prices() -> None:
+    network = make_battery_network(periods=(1.0, 1.0))
+    network.elements["battery:discharge"]._segments["pricing"]._tag_prices = {1: np.array([0.01, 0.01])}
+    network.elements["battery:discharge"]._segments["pricing"].price = np.array([-0.01, -0.1])
+    network.optimize()
+    weights = np.array([1.0, 0.25])
+    tariff_delta = {"battery:discharge": np.array([0.0, 0.02])}
+    raw = network.primary_cost_by_element(tariff_delta)
+    weighted = network.primary_cost_by_element(tariff_delta, period_weights=weights)
+    assert weighted["battery:discharge", ""] == pytest.approx(raw["battery:discharge", ""] * 0.25)
+    from custom_components.haeo_homusman.core.model.elements.policy_pricing import PolicyPricing
+    policy = PolicyPricing(name="rule", periods=network.periods, solver=network._solver,
+        price=np.array([0.1, 0.2]), priced_flows=[(network.elements["battery:discharge"], 1)])
+    network.elements["rule"] = policy
+    costs = network.primary_cost_by_element(period_weights=weights)
+    assert costs["rule", ""] == pytest.approx(0.25)
+
+
+def test_direct_discount_terminal_energy_uses_horizon_end_weight() -> None:
+    from custom_components.haeo_homusman.coordinator.plan_acceptance import BenefitDiscount
+    network = make_battery_network(periods=(24.0,), capacity=5.0, salvage_value=0.07)
+    network.optimize()
+    snapshot = network.action_snapshot()
+    discount = BenefitDiscount(0.0, 6.0, 0.0)
+    costs = network.primary_cost_by_element(terminal_weight=discount.at(24), period_weights=discount.intervals((0.0, 86400.0)))
+    assert costs["battery", "terminal energy"] == pytest.approx(-0.35 / 16)
+    assert network.action_snapshot() == snapshot

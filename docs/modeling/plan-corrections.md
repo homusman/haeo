@@ -16,3 +16,12 @@ History preserves the original acceptance snapshot. Corrections receive revision
 
 
 Grid references are captured from bidirectional external nodes and remain anchored through revisions, like battery references. They are tracking objectives, not equality constraints, and do not consume battery correction budgets. Intentional imports and exports are preserved as targets. If updated SoC or correction bounds prevent tracking, the grid absorbs the remaining mismatch. Newly appended tail intervals are economically optimized without an existing grid target and acquire their reference when committed. Fresh candidate optimization is unchanged.
+
+
+## Direct economic benefit time discount
+
+Optional direct benefit weighting is evaluated only after both networks have solved. Let `g` be the full-weight window in hours, `h` the half-life, and `f` the minimum weight. The point weight at lead time `t` is `f + (1 - f) * 2 ** (-max(0, t - g) / h)`. Each interval uses the analytic average of this curve over its actual duration. Both retained and candidate economic costs use the same weights, preserving signed differences and invariance under splitting constant-flow intervals. Charging costs now and savings later are each weighted at their own time.
+
+The time-weighted economic terms include transfer charges (including cycling), tag prices and policy prices, after existing tariff-deviation adjustments. Terminal energy uses the point weight at the horizon end, multiplied by any existing terminal tariff-confidence weight. SoC limit, buffer shortfall and deferrable-load requirement penalties are not discounted. The model’s primary/secondary objectives, forecast inputs, retained correction priorities and feasibility checks do not change.
+
+The gate compares the resulting benefit against the existing threshold and minimum acceptance spacing. `benefit_before_time_discount` records the same-input score after tariff adjustments but before direct time weighting; raw plan objective costs remain available separately. Disabled defaults preserve existing behaviour. Smaller monetary thresholds still need enough margin to avoid accepting every near-term fluctuation.

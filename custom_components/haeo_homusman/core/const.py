@@ -18,6 +18,12 @@ CORRECTION_NUMERIC_OPTIONS: Final = {
     "plan_correction_power_kw": (0.1, 0.0, 10.0),
     "plan_correction_energy_kwh": (0.25, 0.0, 20.0),
 }
+CONF_BENEFIT_TIME_DISCOUNT_ENABLED: Final = "benefit_time_discount_enabled"
+BENEFIT_DISCOUNT_NUMERIC_OPTIONS: Final = {
+    "benefit_discount_full_weight_hours": (1.0, 0.0, 168.0),
+    "benefit_discount_half_life_hours": (6.0, 0.1, 168.0),
+    "benefit_discount_floor": (0.0, 0.0, 1.0),
+}
 CONF_SPIKE_SUPPRESSION_ENABLED: Final = "spike_suppression_enabled"
 TARIFF_NUMERIC_OPTIONS: Final = {
     "confidence_midpoint_hours": (12.0, 0.0, 168.0),

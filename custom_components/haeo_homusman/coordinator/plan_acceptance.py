@@ -11,6 +11,8 @@ from numpy.typing import NDArray
 from custom_components.haeo_homusman.core.adapters.network_builder import build_network
 from custom_components.haeo_homusman.core.const import (
     CONF_FORECAST_CONFIDENCE_ENABLED,
+    CONF_BENEFIT_TIME_DISCOUNT_ENABLED,
+    BENEFIT_DISCOUNT_NUMERIC_OPTIONS,
     CONF_SPIKE_SUPPRESSION_ENABLED,
     TARIFF_NUMERIC_OPTIONS,
 )
@@ -19,6 +21,40 @@ from custom_components.haeo_homusman.core.model.infeasibility import InfeasibleE
 from custom_components.haeo_homusman.core.schema.elements import ElementConfigData, ElementType
 
 THRESHOLD = 0.02
+
+@dataclass(frozen=True, slots=True)
+class BenefitDiscount:
+    """Gate-only economic weights, averaged over variable-width intervals."""
+
+    full_weight_hours: float
+    half_life_hours: float
+    floor: float
+
+    def at(self, hours: float) -> float:
+        """Weight at a point, including the terminal energy valuation."""
+        return self.floor + (1 - self.floor) * float(np.exp2(-max(0.0, hours - self.full_weight_hours) / self.half_life_hours))
+
+    def intervals(self, boundaries: Sequence[float]) -> NDArray[np.float64]:
+        """Integrate weights so splitting a constant-flow interval cannot change benefit."""
+        hours = (np.asarray(boundaries, dtype=float) - boundaries[0]) / 3600
+        decay = np.log(2) / self.half_life_hours
+        beyond = np.maximum(hours - self.full_weight_hours, 0)
+        primitive = self.floor * hours + (1 - self.floor) * (
+            np.minimum(hours, self.full_weight_hours) - np.expm1(-decay * beyond) / decay
+        )
+        return np.diff(primitive) / np.diff(hours)
+
+
+def benefit_discount(settings: Mapping[str, object]) -> BenefitDiscount | None:
+    """Keep existing installations unchanged until the separate option is enabled."""
+    if not settings.get(CONF_BENEFIT_TIME_DISCOUNT_ENABLED, False):
+        return None
+    values = {
+        key.removeprefix("benefit_discount_"): float(cast(float, settings.get(key, default)))
+        for key, (default, _, _) in BENEFIT_DISCOUNT_NUMERIC_OPTIONS.items()
+    }
+    return BenefitDiscount(**values)
+
 
 @dataclass(frozen=True, slots=True)
 class TariffWeights:
@@ -145,6 +181,7 @@ class PlanAssessment:
     benefit: float | None = None
     gate_incumbent_cost: float | None = None
     gate_candidate_cost: float | None = None
+    benefit_before_time_discount: float | None = None
 
 
 def elapsed_corrections(
@@ -222,6 +259,7 @@ def assess_plan(
     correction_energy: float = 0.0,
     energy_used: Mapping[str, float] | None = None,
     economic_replacement_allowed: bool = True,
+    discount: BenefitDiscount | None = None,
 ) -> PlanAssessment:
     """Keep the old controllable schedule throughout the overlap and optimize only the tail."""
     if not previous_actions or actions.keys() != previous_actions.keys():
@@ -245,6 +283,7 @@ def assess_plan(
         return PlanAssessment("incumbent_infeasible", conflicts=error.conflicts)
     benefit = benchmark - cost
     gate_old = gate_new = None
+    before_discount = None
     drivers = None
     soc_penalty_reduction = 0.0
     if candidate is not None:
@@ -254,9 +293,16 @@ def assess_plan(
             hours = (boundaries[-1] - boundaries[0]) / 3600
             retention = tariff_retention(np.array([0.0, hours]), weights)[1]
             terminal_weight = weights.confidence_floor + (1 - weights.confidence_floor) * retention
-        old_costs = network.primary_cost_by_element(adjustments, terminal_weight)
-        new_costs = candidate.primary_cost_by_element(adjustments, terminal_weight)
-        if weights is not None:
+        if discount is not None:
+            before_discount = sum(network.primary_cost_by_element(adjustments, terminal_weight).values()) - sum(
+                candidate.primary_cost_by_element(adjustments, terminal_weight).values()
+            )
+        period_weights = discount.intervals(boundaries) if discount is not None else None
+        if discount is not None:
+            terminal_weight *= discount.at((boundaries[-1] - boundaries[0]) / 3600)
+        old_costs = network.primary_cost_by_element(adjustments, terminal_weight, period_weights)
+        new_costs = candidate.primary_cost_by_element(adjustments, terminal_weight, period_weights)
+        if weights is not None or discount is not None:
             gate_old, gate_new = sum(old_costs.values()), sum(new_costs.values())
             benefit = gate_old - gate_new
         changes = [(name, old - new_costs.get(name, 0.0)) for name, old in old_costs.items()]
@@ -280,4 +326,5 @@ def assess_plan(
         benefit=benefit,
         gate_incumbent_cost=gate_old,
         gate_candidate_cost=gate_new,
+        benefit_before_time_discount=before_discount,
     )

@@ -7,14 +7,19 @@
         "description": "Configure your system and choose a planning horizon that matches your forecast data availability.",
         "sections": {
           "advanced": {
-            "data": { "advanced_mode": "Expose raw model elements" },
+            "data": {
+              "advanced_mode": "Expose raw model elements"
+            },
             "data_description": {
               "advanced_mode": "Shows low-level model elements you connect manually. Leave off unless you are deliberately building the optimization model yourself."
             },
             "name": "Advanced settings"
           },
           "common": {
-            "data": { "horizon": "Planning horizon", "name": "System name" },
+            "data": {
+              "horizon": "Planning horizon",
+              "name": "System name"
+            },
             "data_description": {
               "horizon": "A preset covering 2 to 7 days, or a sensor whose forecast times set the start and end of every period."
             },
@@ -41,7 +46,9 @@
             "name": "Advanced settings"
           },
           "common": {
-            "data": { "horizon": "Planning horizon" },
+            "data": {
+              "horizon": "Planning horizon"
+            },
             "data_description": {
               "horizon": "A preset covering 2 to 7 days, or a sensor whose forecast times set the start and end of every period."
             },
@@ -85,7 +92,11 @@
               "plan_correction_energy_kwh": "Battery correction energy budget per accepted plan (kWh)",
               "plan_acceptance_threshold": "Minimum modeled savings (currency units)",
               "record_forecasts": "Record forecast data",
-              "relax_infeasible": "Relax impossible plans"
+              "relax_infeasible": "Relax impossible plans",
+              "benefit_time_discount_enabled": "Discount future economic benefit at acceptance",
+              "benefit_discount_full_weight_hours": "Full-weight benefit window (hours)",
+              "benefit_discount_half_life_hours": "Benefit discount half-life (hours)",
+              "benefit_discount_floor": "Minimum economic benefit weight (0–1)"
             },
             "data_description": {
               "forecast_confidence_enabled": "For plan acceptance, reduce distant tariff deviations and discount the value of energy at the end of the horizon. The optimiser uses the original forecasts.",
@@ -101,12 +112,18 @@
               "max_spike_suppression": "Maximum extra fraction of a large distant deviation to remove. A value of 0 disables the extra reduction.",
               "advanced_mode": "Shows low-level model elements you connect manually. Leave off unless you are deliberately building the optimization model yourself.",
               "record_forecasts": "When enabled, forecast attributes are saved to the recorder database. This significantly increases database size but allows debugging historical forecasts. Disabled by default to reduce database load.",
-              "relax_infeasible": "When the forecasts ask for more than your system can do, such as a load above what the grid and batteries can supply, plan with the fewest constraints relaxed instead of failing. A repair issue lists what was relaxed. Leave off to fail the optimization and list the constraints that conflict."
+              "relax_infeasible": "When the forecasts ask for more than your system can do, such as a load above what the grid and batteries can supply, plan with the fewest constraints relaxed instead of failing. A repair issue lists what was relaxed. Leave off to fail the optimization and list the constraints that conflict.",
+              "benefit_time_discount_enabled": "Weight the difference between retained and candidate economic costs by lead time, only at the acceptance gate. Optimizer forecasts, physical constraints and constraint penalties stay unchanged. Separate tariff weighting and spike suppression still apply if enabled.",
+              "benefit_discount_full_weight_hours": "Benefits inside this window retain full weight. Default: 1 hour. Afterward, the weight decays toward the minimum.",
+              "benefit_discount_half_life_hours": "After the full-weight window, each half-life halves the weight remaining above the minimum. Default: 6 hours. Averages use actual interval durations.",
+              "benefit_discount_floor": "Minimum fraction of distant economic benefits and costs counted by the gate. Default: 0. Terminal stored energy uses its horizon-end weight. Constraint penalties are never discounted."
             },
             "name": "Advanced settings"
           },
           "common": {
-            "data": { "horizon": "Planning horizon" },
+            "data": {
+              "horizon": "Planning horizon"
+            },
             "data_description": {
               "horizon": "A preset covering 2 to 7 days, or a sensor whose forecast times set the start and end of every period."
             },
@@ -124,15 +141,25 @@
     "battery": {
       "flow_title": "Battery",
       "entry_type": "Battery",
-      "initiate_flow": { "user": "Battery", "reconfigure": "Battery" },
+      "initiate_flow": {
+        "user": "Battery",
+        "reconfigure": "Battery"
+      },
       "step": {
         "user": {
           "title": "Battery configuration",
           "description": "Configure battery parameters for energy optimization",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "connection": "Connection", "name": "Battery name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "connection": "Connection",
+            "name": "Battery name"
+          },
           "sections": {
             "advanced": {
-              "data": { "charge_limit_cost": "Limit cost" },
+              "data": {
+                "charge_limit_cost": "Limit cost"
+              },
               "data_description": {
                 "charge_limit_cost": "Holding cost per kWh outside the min and max charge, for every hour it lasts. Keep it far above any price the battery could earn from, so the limits act as hard limits."
               },
@@ -146,7 +173,10 @@
               "name": "Battery efficiency"
             },
             "limits": {
-              "data": { "max_charge_percentage": "Max charge level", "min_charge_percentage": "Min charge level" },
+              "data": {
+                "max_charge_percentage": "Max charge level",
+                "min_charge_percentage": "Min charge level"
+              },
               "name": "Limits"
             },
             "power_limits": {
@@ -165,7 +195,10 @@
               "name": "Pricing"
             },
             "storage": {
-              "data": { "capacity": "Capacity", "initial_charge_percentage": "State of charge" },
+              "data": {
+                "capacity": "Capacity",
+                "initial_charge_percentage": "State of charge"
+              },
               "name": "Storage"
             }
           }
@@ -177,19 +210,34 @@
         "name_exists": "A device with this name already exists",
         "required": "Choose an entity or enter a value for every required field in this section"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "battery_section": {
       "flow_title": "Battery section",
       "entry_type": "Battery section",
-      "initiate_flow": { "user": "Battery section", "reconfigure": "Battery section" },
+      "initiate_flow": {
+        "user": "Battery section",
+        "reconfigure": "Battery section"
+      },
       "step": {
         "user": {
           "title": "Battery section configuration",
           "description": "Configure a single battery section with explicit capacity and initial charge. Battery sections have no implicit connections. Connections carry power in one direction only, so add one connection into the section to charge it and another connection out of it to discharge it.",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "name": "Battery section name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "name": "Battery section name"
+          },
           "sections": {
-            "storage": { "data": { "capacity": "Capacity", "initial_charge": "Initial charge" }, "name": "Storage" }
+            "storage": {
+              "data": {
+                "capacity": "Capacity",
+                "initial_charge": "Initial charge"
+              },
+              "name": "Storage"
+            }
           }
         }
       },
@@ -198,23 +246,37 @@
         "name_exists": "A device with this name already exists",
         "required": "Choose an entity or enter a value for every required field in this section"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "buffer": {
       "flow_title": "Buffer",
       "entry_type": "Buffer",
-      "initiate_flow": { "user": "Buffer", "reconfigure": "Buffer" },
+      "initiate_flow": {
+        "user": "Buffer",
+        "reconfigure": "Buffer"
+      },
       "step": {
         "user": {
           "title": "Buffer configuration",
           "description": "Keep energy in your batteries for an outage (a reserve), or empty space for incoming generation (headroom).",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "kind": "Kind", "name": "Buffer name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "kind": "Kind",
+            "name": "Buffer name"
+          },
           "data_description": {
             "kind": "A reserve keeps the batteries charged enough. Headroom keeps them empty enough."
           },
           "sections": {
             "participants": {
-              "data": { "generation": "Generation", "loads": "Loads", "storage": "Batteries" },
+              "data": {
+                "generation": "Generation",
+                "loads": "Loads",
+                "storage": "Batteries"
+              },
               "data_description": {
                 "generation": "Generation that keeps producing through an outage for a reserve, or that headroom keeps space for.",
                 "loads": "Loads to keep running through an outage for a reserve, or that use some of the generation for headroom.",
@@ -223,14 +285,19 @@
               "name": "Participants"
             },
             "pricing": {
-              "data": { "shortfall_cost": "Shortfall cost" },
+              "data": {
+                "shortfall_cost": "Shortfall cost"
+              },
               "data_description": {
                 "shortfall_cost": "Holding cost per kWh stored in the batteries past the buffer, for every hour it lasts. Set it high to treat the buffer as nearly untouchable."
               },
               "name": "Pricing"
             },
             "requirement": {
-              "data": { "level": "Level", "window": "Window" },
+              "data": {
+                "level": "Level",
+                "window": "Window"
+              },
               "data_description": {
                 "level": "Charge level the buffer is measured from: a reserve keeps the batteries above it, headroom below it. Unset, it is the batteries' min or max charge.",
                 "window": "How far ahead to look: the outage to cover for a reserve, or the generation to make room for with headroom."
@@ -246,22 +313,52 @@
         "name_exists": "A device with this name already exists",
         "required": "Choose an entity or enter a value for every required field in this section"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "connection": {
       "flow_title": "Connection",
       "entry_type": "Connection",
-      "initiate_flow": { "user": "Connection", "reconfigure": "Connection" },
+      "initiate_flow": {
+        "user": "Connection",
+        "reconfigure": "Connection"
+      },
       "step": {
         "user": {
           "title": "Connection configuration",
           "description": "Configure a unidirectional power path from source to target. For reverse flow, add a second connection with swapped endpoints.",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "name": "Connection name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "name": "Connection name"
+          },
           "sections": {
-            "efficiency": { "data": { "efficiency_source_target": "Efficiency" }, "name": "Connection efficiency" },
-            "endpoints": { "data": { "source": "Source device", "target": "Target device" }, "name": "Endpoints" },
-            "power_limits": { "data": { "max_power_source_target": "Max power" }, "name": "Power limits" },
-            "pricing": { "data": { "price_source_target": "Price" }, "name": "Pricing" }
+            "efficiency": {
+              "data": {
+                "efficiency_source_target": "Efficiency"
+              },
+              "name": "Connection efficiency"
+            },
+            "endpoints": {
+              "data": {
+                "source": "Source device",
+                "target": "Target device"
+              },
+              "name": "Endpoints"
+            },
+            "power_limits": {
+              "data": {
+                "max_power_source_target": "Max power"
+              },
+              "name": "Power limits"
+            },
+            "pricing": {
+              "data": {
+                "price_source_target": "Price"
+              },
+              "name": "Pricing"
+            }
           }
         }
       },
@@ -272,25 +369,46 @@
         "name_exists": "A device with this name already exists",
         "required": "Choose an entity or enter a value for every required field in this section"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "deferrable_load": {
       "flow_title": "Deferrable load",
       "entry_type": "Deferrable load",
-      "initiate_flow": { "user": "Deferrable load", "reconfigure": "Deferrable load" },
+      "initiate_flow": {
+        "user": "Deferrable load",
+        "reconfigure": "Deferrable load"
+      },
       "step": {
         "user": {
           "title": "Deferrable load configuration",
           "description": "Configure a load that must receive scheduled amounts of energy within calendar windows",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "connection": "Connection", "name": "Deferrable load name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "connection": "Connection",
+            "name": "Deferrable load name"
+          },
           "sections": {
-            "power": { "data": { "max_power": "Max power" }, "name": "Power" },
+            "power": {
+              "data": {
+                "max_power": "Max power"
+              },
+              "name": "Power"
+            },
             "pricing": {
-              "data": { "deficit_price": "Shortfall price", "overage_price": "Overage price" },
+              "data": {
+                "deficit_price": "Shortfall price",
+                "overage_price": "Overage price"
+              },
               "name": "Pricing"
             },
             "schedule": {
-              "data": { "energy_meter": "Energy meter", "window_calendar": "Run window calendar" },
+              "data": {
+                "energy_meter": "Energy meter",
+                "window_calendar": "Run window calendar"
+              },
               "name": "Schedule"
             }
           }
@@ -302,20 +420,32 @@
         "name_exists": "A device with this name already exists",
         "required": "Choose an entity or enter a value for every required field in this section"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "ev": {
       "flow_title": "EV",
       "entry_type": "EV",
-      "initiate_flow": { "user": "EV", "reconfigure": "EV" },
+      "initiate_flow": {
+        "user": "EV",
+        "reconfigure": "EV"
+      },
       "step": {
         "user": {
           "title": "EV configuration",
           "description": "Configure your electric vehicle with battery details, charging rates, and trip planning",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "connection": "Connection", "name": "EV name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "connection": "Connection",
+            "name": "EV name"
+          },
           "sections": {
             "advanced": {
-              "data": { "charge_limit_cost": "Limit cost" },
+              "data": {
+                "charge_limit_cost": "Limit cost"
+              },
               "data_description": {
                 "charge_limit_cost": "Holding cost per kWh below the min charge, for every hour it lasts. Keep it far above anything you could pay to charge away from home or earn from the battery, so the min charge acts as a hard limit."
               },
@@ -337,10 +467,18 @@
               "name": "Efficiency"
             },
             "public_charging": {
-              "data": { "public_charging_price": "Public charging price" },
+              "data": {
+                "public_charging_price": "Public charging price"
+              },
               "name": "Public charging"
             },
-            "trip": { "data": { "odometer": "Odometer", "trip_calendar": "Trip calendar" }, "name": "Trips" },
+            "trip": {
+              "data": {
+                "odometer": "Odometer",
+                "trip_calendar": "Trip calendar"
+              },
+              "name": "Trips"
+            },
             "vehicle": {
               "data": {
                 "capacity": "Battery capacity",
@@ -355,7 +493,10 @@
         "states": {
           "title": "On and off states",
           "description": "{entities} report words rather than on or off. Choose which states mean on, such as plugged in, and which mean off. Leave one list empty to count every other state as the opposite.",
-          "data": { "off_states": "States meaning off", "on_states": "States meaning on" }
+          "data": {
+            "off_states": "States meaning off",
+            "on_states": "States meaning on"
+          }
         }
       },
       "error": {
@@ -365,27 +506,48 @@
         "required": "Choose an entity or enter a value for every required field in this section",
         "states_required": "Choose at least one state"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "grid": {
       "flow_title": "Grid",
       "entry_type": "Grid",
-      "initiate_flow": { "user": "Grid", "reconfigure": "Grid" },
+      "initiate_flow": {
+        "user": "Grid",
+        "reconfigure": "Grid"
+      },
       "step": {
         "user": {
           "title": "Grid configuration",
           "description": "Configure grid import/export parameters and pricing",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "connection": "Connection", "name": "Grid name", "raw_import_price": "Raw import price sensor (dotted overlay only)", "raw_export_price": "Raw export price sensor (dotted overlay only)" },
-          "data_description": { "raw_import_price": "Optional original tariff forecast before filtering. Display only; never used by the optimiser. Leave empty to hide.", "raw_export_price": "Optional original tariff forecast before filtering. Display only; never used by the optimiser. Leave empty to hide." },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "connection": "Connection",
+            "name": "Grid name",
+            "raw_import_price": "Raw import price sensor (dotted overlay only)",
+            "raw_export_price": "Raw export price sensor (dotted overlay only)"
+          },
           "sections": {
             "power_limits": {
-              "data": { "max_power_source_target": "Import limit", "max_power_target_source": "Export limit" },
+              "data": {
+                "max_power_source_target": "Import limit",
+                "max_power_target_source": "Export limit"
+              },
               "name": "Power limits"
             },
             "pricing": {
-              "data": { "price_source_target": "Import price", "price_target_source": "Export price" },
+              "data": {
+                "price_source_target": "Import price",
+                "price_target_source": "Export price"
+              },
               "name": "Pricing"
             }
+          },
+          "data_description": {
+            "raw_import_price": "Optional original tariff forecast before filtering. Display only; never used by the optimiser. Leave empty to hide.",
+            "raw_export_price": "Optional original tariff forecast before filtering. Display only; never used by the optimiser. Leave empty to hide."
           }
         }
       },
@@ -395,17 +557,27 @@
         "name_exists": "A device with this name already exists",
         "required": "Choose an entity or enter a value for every required field in this section"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "inverter": {
       "flow_title": "Inverter",
       "entry_type": "Inverter",
-      "initiate_flow": { "user": "Inverter", "reconfigure": "Inverter" },
+      "initiate_flow": {
+        "user": "Inverter",
+        "reconfigure": "Inverter"
+      },
       "step": {
         "user": {
           "title": "Inverter configuration",
           "description": "Configure bidirectional inverter with DC bus for battery and solar connections",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "connection": "AC connection", "name": "Inverter name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "connection": "AC connection",
+            "name": "Inverter name"
+          },
           "sections": {
             "efficiency": {
               "data": {
@@ -430,43 +602,76 @@
         "name_exists": "A device with this name already exists",
         "required": "Choose an entity or enter a value for every required field in this section"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "junction": {
       "flow_title": "Junction",
       "entry_type": "Junction",
-      "initiate_flow": { "user": "Junction", "reconfigure": "Junction" },
+      "initiate_flow": {
+        "user": "Junction",
+        "reconfigure": "Junction"
+      },
       "step": {
         "user": {
           "title": "Junction configuration",
           "description": "Add a junction where connections meet. Power flowing in always equals power flowing out.",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "name": "Junction name" }
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "name": "Junction name"
+          }
         }
       },
-      "error": { "missing_name": "Name is required", "name_exists": "A device with this name already exists" },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "error": {
+        "missing_name": "Name is required",
+        "name_exists": "A device with this name already exists"
+      },
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "load": {
       "flow_title": "Load",
       "entry_type": "Load",
-      "initiate_flow": { "user": "Load", "reconfigure": "Load" },
+      "initiate_flow": {
+        "user": "Load",
+        "reconfigure": "Load"
+      },
       "step": {
         "user": {
           "title": "Load configuration",
           "description": "Configure a load with forecast or constant power.\n\n[HAFO]({hafo_url}) can be used to generate forecast sensors.",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "connection": "Connection", "name": "Load name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "connection": "Connection",
+            "name": "Load name"
+          },
           "sections": {
             "curtailment": {
-              "data": { "consumption_cost": "Consumption cost", "curtailment": "Allow shedding" },
+              "data": {
+                "consumption_cost": "Consumption cost",
+                "curtailment": "Allow shedding"
+              },
               "name": "Shedding"
             },
-            "forecast": { "data": { "forecast": "Forecast" }, "name": "Forecast" }
+            "forecast": {
+              "data": {
+                "forecast": "Forecast"
+              },
+              "name": "Forecast"
+            }
           }
         },
         "states": {
           "title": "On and off states",
           "description": "{entities} report words rather than on or off. Choose which states mean on and which mean off. Leave one list empty to count every other state as the opposite.",
-          "data": { "off_states": "States meaning off", "on_states": "States meaning on" }
+          "data": {
+            "off_states": "States meaning off",
+            "on_states": "States meaning on"
+          }
         }
       },
       "error": {
@@ -476,23 +681,35 @@
         "required": "Choose an entity or enter a value for every required field in this section",
         "states_required": "Choose at least one state"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "network": {
       "flow_title": "HAEO",
       "entry_type": "HAEO",
-      "initiate_flow": { "user": "HAEO", "reconfigure": "HAEO" },
+      "initiate_flow": {
+        "user": "HAEO",
+        "reconfigure": "HAEO"
+      },
       "step": {}
     },
     "node": {
       "flow_title": "Node",
       "entry_type": "Node",
-      "initiate_flow": { "user": "Node", "reconfigure": "Node" },
+      "initiate_flow": {
+        "user": "Node",
+        "reconfigure": "Node"
+      },
       "step": {
         "user": {
           "title": "Node configuration",
           "description": "Add a node that can produce or consume unlimited power. Use a junction for a point that only passes power through.",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "name": "Node name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "name": "Node name"
+          },
           "sections": {
             "role": {
               "data": {
@@ -504,18 +721,28 @@
           }
         }
       },
-      "error": { "missing_name": "Name is required", "name_exists": "A device with this name already exists" },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "error": {
+        "missing_name": "Name is required",
+        "name_exists": "A device with this name already exists"
+      },
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     },
     "policy": {
       "flow_title": "Policies",
       "entry_type": "Policy",
-      "initiate_flow": { "user": "Policy", "reconfigure": "Policies" },
+      "initiate_flow": {
+        "user": "Policy",
+        "reconfigure": "Policies"
+      },
       "step": {
         "user": {
           "title": "Add policy",
           "description": "Create a policy rule to control how power flows between elements",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign",
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
             "enabled": "Enabled",
             "name": "Policy name",
             "price": "Price",
@@ -526,7 +753,10 @@
         "reconfigure": {
           "title": "Policies",
           "description": "Select a policy to edit or delete",
-          "data": { "action": "Action", "rule": "Policy" }
+          "data": {
+            "action": "Action",
+            "rule": "Policy"
+          }
         },
         "edit_rule": {
           "title": "Edit policy",
@@ -547,26 +777,50 @@
         "required": "Choose an entity or enter a value for the price",
         "source_target_same": "Source and target cannot be the same element"
       },
-      "abort": { "no_rules": "No policy rules configured", "reconfigure_successful": "Policies updated successfully" }
+      "abort": {
+        "no_rules": "No policy rules configured",
+        "reconfigure_successful": "Policies updated successfully"
+      }
     },
     "solar": {
       "flow_title": "Solar",
       "entry_type": "Solar",
-      "initiate_flow": { "user": "Solar", "reconfigure": "Solar" },
+      "initiate_flow": {
+        "user": "Solar",
+        "reconfigure": "Solar"
+      },
       "step": {
         "user": {
           "title": "Solar configuration",
           "description": "Configure solar forecasting and parameters",
-          "data": { "measured_power": "Measured power sensor", "measured_power_inverted": "Invert measured power sign", "connection": "Connection", "name": "Solar name" },
+          "data": {
+            "measured_power": "Measured power sensor",
+            "measured_power_inverted": "Invert measured power sign",
+            "connection": "Connection",
+            "name": "Solar name"
+          },
           "sections": {
-            "curtailment": { "data": { "curtailment": "Allow curtailment" }, "name": "Curtailment" },
-            "forecast": { "data": { "forecast": "Forecast" }, "name": "Forecast" }
+            "curtailment": {
+              "data": {
+                "curtailment": "Allow curtailment"
+              },
+              "name": "Curtailment"
+            },
+            "forecast": {
+              "data": {
+                "forecast": "Forecast"
+              },
+              "name": "Forecast"
+            }
           }
         },
         "states": {
           "title": "On and off states",
           "description": "{entities} report words rather than on or off. Choose which states mean on and which mean off. Leave one list empty to count every other state as the opposite.",
-          "data": { "off_states": "States meaning off", "on_states": "States meaning on" }
+          "data": {
+            "off_states": "States meaning off",
+            "on_states": "States meaning on"
+          }
         }
       },
       "error": {
@@ -576,172 +830,476 @@
         "required": "Choose an entity or enter a value for every required field in this section",
         "states_required": "Choose at least one state"
       },
-      "abort": { "reconfigure_successful": "Configuration updated successfully" }
+      "abort": {
+        "reconfigure_successful": "Configuration updated successfully"
+      }
     }
   },
-  "common": { "default_hub_name": "Home", "network_subentry_name": "System", "switchboard_node_name": "Switchboard" },
+  "common": {
+    "default_hub_name": "Home",
+    "network_subentry_name": "System",
+    "switchboard_node_name": "Switchboard"
+  },
   "device": {
-    "battery": { "name": "{name}" },
-    "battery_section": { "name": "{name}" },
-    "buffer": { "name": "{name}" },
-    "connection": { "name": "{name}" },
-    "deferrable_load": { "name": "{name}" },
-    "ev": { "name": "{name}" },
-    "grid": { "name": "{name}" },
-    "inverter": { "name": "{name}" },
-    "junction": { "name": "{name}" },
-    "load": { "name": "{name}" },
-    "network": { "name": "Optimizer" },
-    "node": { "name": "{name}" },
-    "policy": { "name": "Policies" },
-    "solar": { "name": "{name}" }
+    "battery": {
+      "name": "{name}"
+    },
+    "battery_section": {
+      "name": "{name}"
+    },
+    "buffer": {
+      "name": "{name}"
+    },
+    "connection": {
+      "name": "{name}"
+    },
+    "deferrable_load": {
+      "name": "{name}"
+    },
+    "ev": {
+      "name": "{name}"
+    },
+    "grid": {
+      "name": "{name}"
+    },
+    "inverter": {
+      "name": "{name}"
+    },
+    "junction": {
+      "name": "{name}"
+    },
+    "load": {
+      "name": "{name}"
+    },
+    "network": {
+      "name": "Optimizer"
+    },
+    "node": {
+      "name": "{name}"
+    },
+    "policy": {
+      "name": "Policies"
+    },
+    "solar": {
+      "name": "{name}"
+    }
   },
   "entity": {
     "number": {
-      "battery_capacity": { "name": "Capacity" },
-      "battery_charge_cost": { "name": "Charge cost" },
-      "battery_charge_limit_cost": { "name": "Limit cost" },
-      "battery_discharge_cost": { "name": "Discharge cost" },
-      "battery_efficiency_source_target": { "name": "Discharge efficiency" },
-      "battery_efficiency_target_source": { "name": "Charge efficiency" },
-      "battery_initial_charge_percentage": { "name": "Initial charge" },
-      "battery_max_charge_percentage": { "name": "Max charge" },
-      "battery_max_power_source_target": { "name": "Max discharge power" },
-      "battery_max_power_target_source": { "name": "Max charge power" },
-      "battery_min_charge_percentage": { "name": "Min charge" },
-      "battery_salvage_value": { "name": "Salvage value" },
-      "battery_section_capacity": { "name": "Capacity" },
-      "battery_section_initial_charge": { "name": "Initial charge" },
-      "buffer_level": { "name": "Level" },
-      "buffer_shortfall_cost": { "name": "Shortfall cost" },
-      "buffer_window": { "name": "Window" },
-      "connection_efficiency_source_target": { "name": "Efficiency" },
-      "connection_max_power_source_target": { "name": "Max power" },
-      "connection_price_source_target": { "name": "Price" },
-      "deferrable_load_deficit_price": { "name": "Shortfall price" },
-      "deferrable_load_due": { "name": "Energy due" },
-      "deferrable_load_energy_meter": { "name": "Energy since window started" },
-      "deferrable_load_max_power": { "name": "Max power" },
-      "deferrable_load_opened": { "name": "Energy opening" },
-      "deferrable_load_overage_price": { "name": "Overage price" },
-      "ev_capacity": { "name": "Battery capacity" },
-      "ev_charge_limit_cost": { "name": "Limit cost" },
-      "ev_current_soc": { "name": "Current state of charge" },
-      "ev_efficiency_source_target": { "name": "Discharge efficiency" },
-      "ev_efficiency_target_source": { "name": "Charge efficiency" },
-      "ev_energy_per_distance": { "name": "Energy per distance" },
-      "ev_max_charge_rate": { "name": "Max charge rate" },
-      "ev_max_discharge_rate": { "name": "Max discharge rate" },
-      "ev_min_charge_percentage": { "name": "Min charge level" },
-      "ev_odometer": { "name": "Distance since trip started" },
-      "ev_public_charging_price": { "name": "Public charging price" },
-      "ev_trip_due": { "name": "Trip distance due" },
-      "ev_trip_opened": { "name": "Trip distance opening" },
-      "grid_max_power_source_target": { "name": "Import limit" },
-      "grid_max_power_target_source": { "name": "Export limit" },
-      "grid_price_source_target": { "name": "Import price" },
-      "grid_price_target_source": { "name": "Export price" },
-      "inverter_efficiency_source_target": { "name": "DC to AC efficiency" },
-      "inverter_efficiency_target_source": { "name": "AC to DC efficiency" },
-      "inverter_max_power_source_target": { "name": "Max DC to AC power" },
-      "inverter_max_power_target_source": { "name": "Max AC to DC power" },
-      "load_consumption_cost": { "name": "Consumption cost" },
-      "load_forecast": { "name": "Forecast" },
-      "policy_price": { "name": "{rule_name} price" },
-      "solar_forecast": { "name": "Forecast" }
+      "battery_capacity": {
+        "name": "Capacity"
+      },
+      "battery_charge_cost": {
+        "name": "Charge cost"
+      },
+      "battery_charge_limit_cost": {
+        "name": "Limit cost"
+      },
+      "battery_discharge_cost": {
+        "name": "Discharge cost"
+      },
+      "battery_efficiency_source_target": {
+        "name": "Discharge efficiency"
+      },
+      "battery_efficiency_target_source": {
+        "name": "Charge efficiency"
+      },
+      "battery_initial_charge_percentage": {
+        "name": "Initial charge"
+      },
+      "battery_max_charge_percentage": {
+        "name": "Max charge"
+      },
+      "battery_max_power_source_target": {
+        "name": "Max discharge power"
+      },
+      "battery_max_power_target_source": {
+        "name": "Max charge power"
+      },
+      "battery_min_charge_percentage": {
+        "name": "Min charge"
+      },
+      "battery_salvage_value": {
+        "name": "Salvage value"
+      },
+      "battery_section_capacity": {
+        "name": "Capacity"
+      },
+      "battery_section_initial_charge": {
+        "name": "Initial charge"
+      },
+      "buffer_level": {
+        "name": "Level"
+      },
+      "buffer_shortfall_cost": {
+        "name": "Shortfall cost"
+      },
+      "buffer_window": {
+        "name": "Window"
+      },
+      "connection_efficiency_source_target": {
+        "name": "Efficiency"
+      },
+      "connection_max_power_source_target": {
+        "name": "Max power"
+      },
+      "connection_price_source_target": {
+        "name": "Price"
+      },
+      "deferrable_load_deficit_price": {
+        "name": "Shortfall price"
+      },
+      "deferrable_load_due": {
+        "name": "Energy due"
+      },
+      "deferrable_load_energy_meter": {
+        "name": "Energy since window started"
+      },
+      "deferrable_load_max_power": {
+        "name": "Max power"
+      },
+      "deferrable_load_opened": {
+        "name": "Energy opening"
+      },
+      "deferrable_load_overage_price": {
+        "name": "Overage price"
+      },
+      "ev_capacity": {
+        "name": "Battery capacity"
+      },
+      "ev_charge_limit_cost": {
+        "name": "Limit cost"
+      },
+      "ev_current_soc": {
+        "name": "Current state of charge"
+      },
+      "ev_efficiency_source_target": {
+        "name": "Discharge efficiency"
+      },
+      "ev_efficiency_target_source": {
+        "name": "Charge efficiency"
+      },
+      "ev_energy_per_distance": {
+        "name": "Energy per distance"
+      },
+      "ev_max_charge_rate": {
+        "name": "Max charge rate"
+      },
+      "ev_max_discharge_rate": {
+        "name": "Max discharge rate"
+      },
+      "ev_min_charge_percentage": {
+        "name": "Min charge level"
+      },
+      "ev_odometer": {
+        "name": "Distance since trip started"
+      },
+      "ev_public_charging_price": {
+        "name": "Public charging price"
+      },
+      "ev_trip_due": {
+        "name": "Trip distance due"
+      },
+      "ev_trip_opened": {
+        "name": "Trip distance opening"
+      },
+      "grid_max_power_source_target": {
+        "name": "Import limit"
+      },
+      "grid_max_power_target_source": {
+        "name": "Export limit"
+      },
+      "grid_price_source_target": {
+        "name": "Import price"
+      },
+      "grid_price_target_source": {
+        "name": "Export price"
+      },
+      "inverter_efficiency_source_target": {
+        "name": "DC to AC efficiency"
+      },
+      "inverter_efficiency_target_source": {
+        "name": "AC to DC efficiency"
+      },
+      "inverter_max_power_source_target": {
+        "name": "Max DC to AC power"
+      },
+      "inverter_max_power_target_source": {
+        "name": "Max AC to DC power"
+      },
+      "load_consumption_cost": {
+        "name": "Consumption cost"
+      },
+      "load_forecast": {
+        "name": "Forecast"
+      },
+      "policy_price": {
+        "name": "{rule_name} price"
+      },
+      "solar_forecast": {
+        "name": "Forecast"
+      }
     },
     "sensor": {
-      "battery_energy_in_flow": { "name": "Energy in flow shadow price" },
-      "battery_energy_out_flow": { "name": "Energy out flow shadow price" },
-      "battery_energy_stored": { "name": "Energy stored" },
-      "battery_power_active": { "name": "Active power" },
-      "battery_power_balance": { "name": "Power balance shadow price" },
-      "battery_power_charge": { "name": "Charge power" },
-      "battery_power_discharge": { "name": "Discharge power" },
-      "battery_section_energy_in_flow": { "name": "Energy in flow shadow price" },
-      "battery_section_energy_out_flow": { "name": "Energy out flow shadow price" },
-      "battery_section_energy_stored": { "name": "Energy stored" },
-      "battery_section_power_active": { "name": "Active power" },
-      "battery_section_power_balance": { "name": "Power balance shadow price" },
-      "battery_section_power_charge": { "name": "Charge power" },
-      "battery_section_power_discharge": { "name": "Discharge power" },
-      "battery_section_soc_max": { "name": "SOC max shadow price" },
-      "battery_section_soc_min": { "name": "SOC min shadow price" },
-      "battery_soc_max": { "name": "SOC max shadow price" },
-      "battery_soc_min": { "name": "SOC min shadow price" },
-      "battery_state_of_charge": { "name": "State of charge" },
-      "buffer_energy_available": { "name": "Available energy" },
-      "buffer_energy_required": { "name": "Required energy" },
-      "buffer_energy_shortfall": { "name": "Energy shortfall" },
-      "buffer_state_of_charge": { "name": "Buffer state of charge" },
-      "connection_power": { "name": "{source} to {target} power" },
-      "deferrable_load_energy_delivered": { "name": "Energy delivered" },
-      "deferrable_load_energy_overage": { "name": "Energy overage" },
-      "deferrable_load_energy_shortfall": { "name": "Energy shortfall" },
-      "deferrable_load_power": { "name": "Power" },
-      "ev_energy_stored": { "name": "Energy stored" },
-      "ev_power_active": { "name": "Active power" },
-      "ev_power_charge": { "name": "Charge power" },
-      "ev_power_discharge": { "name": "Discharge power" },
-      "ev_power_max_charge_price": { "name": "Max charge power shadow price" },
-      "ev_power_max_discharge_price": { "name": "Max discharge power shadow price" },
-      "ev_state_of_charge": { "name": "State of charge" },
-      "ev_trip_energy_delivered": { "name": "Trip energy delivered" },
-      "ev_trip_energy_shortfall": { "name": "Trip energy shortfall" },
-      "grid_cost_import": { "name": "Import cost" },
-      "grid_cost_net": { "name": "Net cost" },
-      "grid_power_active": { "name": "Active power" },
-      "grid_power_export": { "name": "Export power" },
-      "grid_power_import": { "name": "Import power" },
-      "grid_power_max_export_price": { "name": "Max export power shadow price" },
-      "grid_power_max_import_price": { "name": "Max import power shadow price" },
-      "grid_revenue_export": { "name": "Export revenue" },
-      "horizon": { "name": "Forecast horizon" },
-      "inverter_dc_bus_power_balance": { "name": "DC bus power balance shadow price" },
-      "inverter_max_power_ac_to_dc_price": { "name": "Max AC to DC power shadow price" },
-      "inverter_max_power_dc_to_ac_price": { "name": "Max DC to AC power shadow price" },
-      "inverter_power_ac_to_dc": { "name": "AC to DC power" },
-      "inverter_power_active": { "name": "Active power" },
-      "inverter_power_dc_to_ac": { "name": "DC to AC power" },
-      "junction_power_balance": { "name": "Power balance shadow price" },
-      "load_forecast_limit_price": { "name": "Forecast limit shadow price" },
-      "load_horizon_average_marginal_price": { "name": "Horizon average marginal price" },
-      "load_horizon_energy": { "name": "Horizon energy" },
-      "load_horizon_marginal_cost": { "name": "Horizon marginal cost" },
-      "load_horizon_runtime": { "name": "Horizon runtime" },
-      "load_next_24h_average_marginal_price": { "name": "Next 24h average marginal price" },
-      "load_next_24h_energy": { "name": "Next 24h energy" },
-      "load_next_24h_marginal_cost": { "name": "Next 24h marginal cost" },
-      "load_next_24h_runtime": { "name": "Next 24h runtime" },
-      "load_power": { "name": "Power" },
-      "network_optimization_cost": { "name": "Cost" },
-      "network_optimization_duration": { "name": "Duration" },
+      "battery_energy_in_flow": {
+        "name": "Energy in flow shadow price"
+      },
+      "battery_energy_out_flow": {
+        "name": "Energy out flow shadow price"
+      },
+      "battery_energy_stored": {
+        "name": "Energy stored"
+      },
+      "battery_power_active": {
+        "name": "Active power"
+      },
+      "battery_power_balance": {
+        "name": "Power balance shadow price"
+      },
+      "battery_power_charge": {
+        "name": "Charge power"
+      },
+      "battery_power_discharge": {
+        "name": "Discharge power"
+      },
+      "battery_section_energy_in_flow": {
+        "name": "Energy in flow shadow price"
+      },
+      "battery_section_energy_out_flow": {
+        "name": "Energy out flow shadow price"
+      },
+      "battery_section_energy_stored": {
+        "name": "Energy stored"
+      },
+      "battery_section_power_active": {
+        "name": "Active power"
+      },
+      "battery_section_power_balance": {
+        "name": "Power balance shadow price"
+      },
+      "battery_section_power_charge": {
+        "name": "Charge power"
+      },
+      "battery_section_power_discharge": {
+        "name": "Discharge power"
+      },
+      "battery_section_soc_max": {
+        "name": "SOC max shadow price"
+      },
+      "battery_section_soc_min": {
+        "name": "SOC min shadow price"
+      },
+      "battery_soc_max": {
+        "name": "SOC max shadow price"
+      },
+      "battery_soc_min": {
+        "name": "SOC min shadow price"
+      },
+      "battery_state_of_charge": {
+        "name": "State of charge"
+      },
+      "buffer_energy_available": {
+        "name": "Available energy"
+      },
+      "buffer_energy_required": {
+        "name": "Required energy"
+      },
+      "buffer_energy_shortfall": {
+        "name": "Energy shortfall"
+      },
+      "buffer_state_of_charge": {
+        "name": "Buffer state of charge"
+      },
+      "connection_power": {
+        "name": "{source} to {target} power"
+      },
+      "deferrable_load_energy_delivered": {
+        "name": "Energy delivered"
+      },
+      "deferrable_load_energy_overage": {
+        "name": "Energy overage"
+      },
+      "deferrable_load_energy_shortfall": {
+        "name": "Energy shortfall"
+      },
+      "deferrable_load_power": {
+        "name": "Power"
+      },
+      "ev_energy_stored": {
+        "name": "Energy stored"
+      },
+      "ev_power_active": {
+        "name": "Active power"
+      },
+      "ev_power_charge": {
+        "name": "Charge power"
+      },
+      "ev_power_discharge": {
+        "name": "Discharge power"
+      },
+      "ev_power_max_charge_price": {
+        "name": "Max charge power shadow price"
+      },
+      "ev_power_max_discharge_price": {
+        "name": "Max discharge power shadow price"
+      },
+      "ev_state_of_charge": {
+        "name": "State of charge"
+      },
+      "ev_trip_energy_delivered": {
+        "name": "Trip energy delivered"
+      },
+      "ev_trip_energy_shortfall": {
+        "name": "Trip energy shortfall"
+      },
+      "grid_cost_import": {
+        "name": "Import cost"
+      },
+      "grid_cost_net": {
+        "name": "Net cost"
+      },
+      "grid_power_active": {
+        "name": "Active power"
+      },
+      "grid_power_export": {
+        "name": "Export power"
+      },
+      "grid_power_import": {
+        "name": "Import power"
+      },
+      "grid_power_max_export_price": {
+        "name": "Max export power shadow price"
+      },
+      "grid_power_max_import_price": {
+        "name": "Max import power shadow price"
+      },
+      "grid_revenue_export": {
+        "name": "Export revenue"
+      },
+      "horizon": {
+        "name": "Forecast horizon"
+      },
+      "inverter_dc_bus_power_balance": {
+        "name": "DC bus power balance shadow price"
+      },
+      "inverter_max_power_ac_to_dc_price": {
+        "name": "Max AC to DC power shadow price"
+      },
+      "inverter_max_power_dc_to_ac_price": {
+        "name": "Max DC to AC power shadow price"
+      },
+      "inverter_power_ac_to_dc": {
+        "name": "AC to DC power"
+      },
+      "inverter_power_active": {
+        "name": "Active power"
+      },
+      "inverter_power_dc_to_ac": {
+        "name": "DC to AC power"
+      },
+      "junction_power_balance": {
+        "name": "Power balance shadow price"
+      },
+      "load_forecast_limit_price": {
+        "name": "Forecast limit shadow price"
+      },
+      "load_horizon_average_marginal_price": {
+        "name": "Horizon average marginal price"
+      },
+      "load_horizon_energy": {
+        "name": "Horizon energy"
+      },
+      "load_horizon_marginal_cost": {
+        "name": "Horizon marginal cost"
+      },
+      "load_horizon_runtime": {
+        "name": "Horizon runtime"
+      },
+      "load_next_24h_average_marginal_price": {
+        "name": "Next 24h average marginal price"
+      },
+      "load_next_24h_energy": {
+        "name": "Next 24h energy"
+      },
+      "load_next_24h_marginal_cost": {
+        "name": "Next 24h marginal cost"
+      },
+      "load_next_24h_runtime": {
+        "name": "Next 24h runtime"
+      },
+      "load_power": {
+        "name": "Power"
+      },
+      "network_optimization_cost": {
+        "name": "Cost"
+      },
+      "network_optimization_duration": {
+        "name": "Duration"
+      },
       "network_optimization_status": {
         "name": "Status",
-        "state": { "failed": "Failed", "pending": "Pending", "success": "Succeeded" }
+        "state": {
+          "failed": "Failed",
+          "pending": "Pending",
+          "success": "Succeeded"
+        }
       },
-      "node_power_balance": { "name": "Power balance shadow price" },
-      "solar_forecast_limit": { "name": "Forecast limit shadow price" },
-      "solar_power": { "name": "Power" }
+      "node_power_balance": {
+        "name": "Power balance shadow price"
+      },
+      "solar_forecast_limit": {
+        "name": "Forecast limit shadow price"
+      },
+      "solar_power": {
+        "name": "Power"
+      }
     },
     "switch": {
-      "deferrable_load_in_window": { "name": "Run window" },
-      "deferrable_load_window_start": { "name": "Window start" },
-      "ev_away": { "name": "Away" },
-      "ev_connected": { "name": "Plugged in" },
-      "ev_trip_start": { "name": "Trip start" },
-      "load_curtailment": { "name": "Shedding" },
-      "network_auto_optimize": { "name": "Auto optimize" },
-      "node_is_sink": { "name": "Is sink" },
-      "node_is_source": { "name": "Is source" },
-      "policy_enabled": { "name": "{rule_name} enabled" },
-      "solar_curtailment": { "name": "Curtailment" }
+      "deferrable_load_in_window": {
+        "name": "Run window"
+      },
+      "deferrable_load_window_start": {
+        "name": "Window start"
+      },
+      "ev_away": {
+        "name": "Away"
+      },
+      "ev_connected": {
+        "name": "Plugged in"
+      },
+      "ev_trip_start": {
+        "name": "Trip start"
+      },
+      "load_curtailment": {
+        "name": "Shedding"
+      },
+      "network_auto_optimize": {
+        "name": "Auto optimize"
+      },
+      "node_is_sink": {
+        "name": "Is sink"
+      },
+      "node_is_source": {
+        "name": "Is source"
+      },
+      "policy_enabled": {
+        "name": "{rule_name} enabled"
+      },
+      "solar_curtailment": {
+        "name": "Curtailment"
+      }
     }
   },
   "exceptions": {
-    "config_entry_not_found": { "message": "Config entry {entry_id} not found" },
-    "config_entry_not_loaded": { "message": "Config entry {entry_id} is not loaded (state: {state})" },
-    "config_entry_wrong_domain": { "message": "Config entry {entry_id} is not a HAEO hub (domain: {domain})" },
+    "config_entry_not_found": {
+      "message": "Config entry {entry_id} not found"
+    },
+    "config_entry_not_loaded": {
+      "message": "Config entry {entry_id} is not loaded (state: {state})"
+    },
+    "config_entry_wrong_domain": {
+      "message": "Config entry {entry_id} is not a HAEO hub (domain: {domain})"
+    },
     "horizon_entity_not_ready": {
       "message": "The planning horizon sensor {entity_id} does not report a usable HAEO-format forecast yet."
     },
@@ -769,11 +1327,15 @@
     "optimization_infeasible_unexplained": {
       "message": "No plan meets every constraint, and the solver could not narrow down which elements conflict."
     },
-    "optimization_solver_failed": { "message": "The solver stopped without a plan (status: {status})." },
+    "optimization_solver_failed": {
+      "message": "The solver stopped without a plan (status: {status})."
+    },
     "recorder_not_loaded": {
       "message": "Saving diagnostics for a past time needs Home Assistant's recorder, which is not running. Leave the time out to save the current state."
     },
-    "setup_failed": { "message": "Setup failed: {error}. Home Assistant will retry automatically." }
+    "setup_failed": {
+      "message": "Setup failed: {error}. Home Assistant will retry automatically."
+    }
   },
   "issues": {
     "calendar_event_values_ignored": {
@@ -851,22 +1413,58 @@
     }
   },
   "selector": {
-    "buffer_kind": { "options": { "headroom": "Headroom: keep empty space", "reserve": "Reserve: keep energy" } },
-    "horizon_preset": { "options": { "2_days": "2 days", "3_days": "3 days", "5_days": "5 days", "7_days": "7 days" } },
-    "horizon_source": { "choices": { "entity": "Forecast sensor", "preset": "Preset" } },
-    "input_source": { "choices": { "constant": "Constant", "entity": "Entity", "none": "None" } },
-    "policy_endpoint": { "choices": { "elements": "Elements", "none": "Any" } }
+    "buffer_kind": {
+      "options": {
+        "headroom": "Headroom: keep empty space",
+        "reserve": "Reserve: keep energy"
+      }
+    },
+    "horizon_preset": {
+      "options": {
+        "2_days": "2 days",
+        "3_days": "3 days",
+        "5_days": "5 days",
+        "7_days": "7 days"
+      }
+    },
+    "horizon_source": {
+      "choices": {
+        "entity": "Forecast sensor",
+        "preset": "Preset"
+      }
+    },
+    "input_source": {
+      "choices": {
+        "constant": "Constant",
+        "entity": "Entity",
+        "none": "None"
+      }
+    },
+    "policy_endpoint": {
+      "choices": {
+        "elements": "Elements",
+        "none": "Any"
+      }
+    }
   },
   "services": {
     "optimize": {
       "description": "Runs an optimization for the given system",
-      "fields": { "config_entry": { "description": "The HAEO system to run an optimization for", "name": "System" } },
+      "fields": {
+        "config_entry": {
+          "description": "The HAEO system to run an optimization for",
+          "name": "System"
+        }
+      },
       "name": "Optimize"
     },
     "save_diagnostics": {
       "description": "Save a diagnostics file to the config directory",
       "fields": {
-        "config_entry": { "description": "The HAEO system to save diagnostics for", "name": "System" },
+        "config_entry": {
+          "description": "The HAEO system to save diagnostics for",
+          "name": "System"
+        },
         "time": {
           "description": "Generates a diagnostics file based on entity states at this historical time. Uses current state if omitted.",
           "name": "Time"

@@ -115,6 +115,13 @@ class PolicyPricing(Element[str]):
         self.terms = terms or []
         self.label = label
 
+    def economic_cost_by_period(self) -> LinearArray:
+        """Expose timed policy charges for gate-only scoring."""
+        return LinearArray.sum_of([
+            LinearArray.zeros(self.n_periods),
+            *[connection.measured_power[tag] * self.price * self.periods for connection, tag in self._priced_flows],
+        ])
+
     @cost
     def pricing_cost(self) -> LinearArray | None:
         """Compute the pricing cost for this policy rule placement."""

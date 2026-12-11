@@ -78,6 +78,14 @@ class PricingSegment(Segment):
             if (price := broadcast_to_sequence(tp.get("price"), self._n_periods)) is not None
         }
 
+    def economic_cost_by_period(self) -> LinearArray:
+        """Expose transfer and tag prices without aggregating periods."""
+        costs = [LinearArray.zeros(self._n_periods)]
+        if self.price is not None:
+            costs.append(self.total_power_in * self.price * self.periods)
+        costs.extend(self.power_in[tag] * price * self.periods for tag, price in self._tag_prices.items() if tag in self.power_in)
+        return LinearArray.sum_of(costs)
+
     @cost
     def transfer_cost(self) -> LinearArray | None:
         """Cost proportional to power flow."""

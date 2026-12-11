@@ -42,6 +42,10 @@ class ModelComponent:
             elif isinstance(attr, ReactiveConstraint):
                 yield name, attr
 
+    def economic_cost_by_period(self) -> LinearArray | None:
+        """Return timed transfer charges for read-only scoring, excluding constraint penalties."""
+        return None
+
     @cost
     def cost(self) -> LinearArray | None:
         """Return the sum of every other ``@cost`` method, or None when there are none.

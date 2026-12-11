@@ -15,6 +15,10 @@
 > Set the minimum modelled savings, optional minimum time between economic
 > acceptances, and per-battery power and energy correction limits. The gate
 > evaluates the retained schedule and the candidate on the same current inputs.
+> Optional **direct benefit time discounting** gives near-term economic changes
+> more weight than distant changes, without changing optimiser inputs or
+> feasibility. Configure its full-weight window, half-life and minimum weight
+> in Advanced; it defaults off. See [v0.7.7 details](docs/homusman-v0.7.7.md).
 >
 > **For safe comparison:** Keep the original HAEO Dispatch Controller pointed
 > at the original HAEO sensors. The fork optimises independently and must not

@@ -344,7 +344,8 @@ class Network:
         return {name: tuple(map(float, power.value(solution))) for name, power in self._action_series().items()}
 
     def primary_cost_by_element(
-        self, tariff_adjustments: Mapping[str, NDArray[np.float64]] | None = None, terminal_weight: float = 1.0
+        self, tariff_adjustments: Mapping[str, NDArray[np.float64]] | None = None, terminal_weight: float = 1.0,
+        period_weights: NDArray[np.float64] | None = None,
     ) -> dict[tuple[str, str], float]:
         """Score a solved schedule with optional gate-only price and terminal adjustments."""
         solution = self._solver.column_values()
@@ -360,6 +361,12 @@ class Network:
             if tariff_adjustments is not None and name in tariff_adjustments and isinstance(element, Connection):
                 delta = np.dot(element.total_power_in.value(solution) * self.periods, tariff_adjustments[name])
                 costs[name, ""] = costs.get((name, ""), 0.0) + float(delta)
+            if period_weights is not None:
+                if (timed := element.economic_cost_by_period()) is not None:
+                    costs[name, ""] = costs.get((name, ""), 0.0) + float(np.dot(timed.value(solution), period_weights - 1))
+                if tariff_adjustments is not None and name in tariff_adjustments and isinstance(element, Connection):
+                    delta = np.dot(element.total_power_in.value(solution) * self.periods * (period_weights - 1), tariff_adjustments[name])
+                    costs[name, ""] = costs.get((name, ""), 0.0) + float(delta)
         return costs
 
     def optimize_incumbent(

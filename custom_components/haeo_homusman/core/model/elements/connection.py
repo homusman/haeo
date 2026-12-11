@@ -326,6 +326,13 @@ class Connection[TOutputName: str](Element[TOutputName]):
         result.update(own_constraints)
         return result
 
+    def economic_cost_by_period(self) -> LinearArray:
+        """Expose segment transfer charges for gate-only time weighting."""
+        return LinearArray.sum_of([
+            LinearArray.zeros(self.n_periods),
+            *[cost for segment in self._segments.values() if (cost := segment.economic_cost_by_period()) is not None],
+        ])
+
     @cost
     def segment_costs(self) -> LinearArray | None:
         """Return the costs of the connection's segments."""

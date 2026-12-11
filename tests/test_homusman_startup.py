@@ -43,6 +43,7 @@ def test_initialize_then_optimize(enabled: bool) -> None:
             HUB_SECTION_ADVANCED: {
                 CONF_FORECAST_CONFIDENCE_ENABLED: enabled,
                 CONF_PLAN_GATE_ENABLED: enabled,
+                "benefit_time_discount_enabled": enabled,
             },
         })
         boundaries = (0.0, 3600.0)
@@ -85,6 +86,10 @@ def test_initialize_then_optimize(enabled: bool) -> None:
             coordinator.plan_history.record.assert_awaited_once()
 
             if enabled:
+                discount = coordinator.hass.async_add_executor_job.await_args.args[-1]
+                assert discount.full_weight_hours == 1.0
+                assert discount.half_life_hours == 6.0
+                assert discount.floor == 0.0
                 shifted = (60.0, 3660.0)
                 clock.time.return_value = 90.0
                 network.action_snapshot.return_value = {"battery:discharge": (0.0, 0.0)}
@@ -172,3 +177,24 @@ def test_ungated_ticks_do_not_grow_archive(tmp_path) -> None:
 
     asyncio.run(run())
 
+
+
+def test_benefit_discount_settings_default_save_and_reopen() -> None:
+    from custom_components.haeo_homusman.flows import HUB_SECTION_COMMON, get_hub_options_schema
+    from custom_components.haeo_homusman.flows.options import hub_settings_data
+    from custom_components.haeo_homusman.core.const import BENEFIT_DISCOUNT_NUMERIC_OPTIONS, CONF_BENEFIT_TIME_DISCOUNT_ENABLED
+    entry = SimpleNamespace(data={HUB_SECTION_COMMON: {"horizon": {}}})
+    from custom_components.haeo_homusman.core.const import HORIZON_PRESET_DAYS
+    labels = {key: key for key in HORIZON_PRESET_DAYS}
+    schema = get_hub_options_schema(entry, labels)
+    defaults = schema({HUB_SECTION_COMMON: {}, HUB_SECTION_ADVANCED: {}})
+    advanced = defaults[HUB_SECTION_ADVANCED]
+    assert advanced[CONF_BENEFIT_TIME_DISCOUNT_ENABLED] is False
+    for key, (default, _, _) in BENEFIT_DISCOUNT_NUMERIC_OPTIONS.items():
+        assert advanced[key] == default
+    advanced.update({CONF_BENEFIT_TIME_DISCOUNT_ENABLED: True, "benefit_discount_full_weight_hours": 0.5, "benefit_discount_half_life_hours": 2.0, "benefit_discount_floor": 0.1})
+    saved = hub_settings_data(entry, defaults)
+    reopened = get_hub_options_schema(SimpleNamespace(data=saved), labels)({HUB_SECTION_COMMON: {}, HUB_SECTION_ADVANCED: {}})
+    assert reopened[HUB_SECTION_ADVANCED][CONF_BENEFIT_TIME_DISCOUNT_ENABLED] is True
+    for key in BENEFIT_DISCOUNT_NUMERIC_OPTIONS:
+        assert reopened[HUB_SECTION_ADVANCED][key] == advanced[key]

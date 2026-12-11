@@ -83,7 +83,7 @@ from custom_components.haeo_homusman.util import network_subentry
 
 from .plan_acceptance import (
     THRESHOLD, PlanAssessment, assess_plan, correction_summary, elapsed_corrections, extend_reference,
-    refine_configs, rolling_boundaries, schedule_changed, tariff_weights,
+    refine_configs, rolling_boundaries, schedule_changed, tariff_weights, benefit_discount,
 )
 from .plan_history import PlanHistory, input_forecasts
 from .network import evaluate_network_connectivity
@@ -885,6 +885,7 @@ class HaeoDataUpdateCoordinator(DataUpdateCoordinator[CoordinatorData]):
                 previous is None or (
                     candidate.completed_at - previous.completed_at
                 ).total_seconds() >= 60 * float(advanced.get("plan_min_acceptance_minutes", 0.0)),
+                benefit_discount(advanced),
             )
         benchmark = assessment.incumbent_cost
         accepted = assessment.continuation is None
@@ -908,6 +909,7 @@ class HaeoDataUpdateCoordinator(DataUpdateCoordinator[CoordinatorData]):
             "benefit": assessment.benefit,
             "gate_incumbent_cost": assessment.gate_incumbent_cost,
             "gate_candidate_cost": assessment.gate_candidate_cost,
+            "benefit_before_time_discount": assessment.benefit_before_time_discount,
             "threshold": threshold if gate else 0.0,
             "conflicts": conflict,
         }
