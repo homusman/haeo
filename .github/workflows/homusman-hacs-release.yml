@@ -124,6 +124,9 @@ jobs:
         run: |
           sha256sum haeo_homusman.zip > haeo_homusman.zip.sha256
           notes=(--generate-notes)
+          if [ "${{ steps.version.outputs.version }}" = "0.7.9" ]; then
+            notes=(--notes-file docs/homusman-v0.7.9.md)
+          fi
           if [[ "${{ steps.version.outputs.version }}" == "0.6.0" ]]; then
             notes=(--notes-file docs/homusman-v0.6.0.md)
           elif [[ "${{ steps.version.outputs.version }}" == "0.6.1" ]]; then

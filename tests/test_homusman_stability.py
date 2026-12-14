@@ -540,3 +540,33 @@ def test_direct_discount_terminal_energy_uses_horizon_end_weight() -> None:
     )
     assert costs["battery", "terminal energy"] == pytest.approx(-0.35 / 16)
     assert network.action_snapshot() == snapshot
+
+
+def test_ev_minimum_deadline_and_optional_car_ceiling_compose() -> None:
+    """An EV can exceed its required departure minimum without exceeding its car ceiling."""
+    from custom_components.haeo_homusman.core.adapters.elements.ev import adapter
+    from custom_components.haeo_homusman.core.schema import as_connection_target
+    from custom_components.haeo_homusman.core.schema.elements import ElementType
+    config = {
+        "element_type": ElementType.EV, "name": "car", "connection": as_connection_target("home"),
+        "vehicle": {"capacity": np.full(3, 10.0), "energy_per_distance": 0.2, "current_soc": 0.1,
+                    "min_charge_percentage": np.array([0.1, 0.1, 0.5]),
+                    "max_charge_percentage": np.full(3, 0.8)},
+        "charging": {"max_charge_rate": np.array([0.0, 10.0]), "connected": True},
+        "public_charging": {"public_charging_price": 0.6}, "efficiency": {},
+        "advanced": {"charge_limit_cost": 100.0},
+    }
+    elements = adapter.model_elements(config)
+    np.testing.assert_allclose(elements[0]["max_charge"], [8, 8, 8])
+    network = Network(name="family_ev", periods=np.ones(2))
+    network.add({"element_type": MODEL_ELEMENT_TYPE_NODE, "name": "home", "is_source": True, "is_sink": True})
+    for element in elements:
+        if element["element_type"] == MODEL_ELEMENT_TYPE_CONNECTION:
+            element["tags"] = {1}
+        network.add(element)
+    network.optimize()
+    values = network.elements["car"].stored_energy.value(network._solver.column_values())
+    assert values[-1] == pytest.approx(8)
+    assert values[-1] >= 5
+    config["vehicle"].pop("max_charge_percentage")
+    assert "max_charge" not in adapter.model_elements(config)[0]

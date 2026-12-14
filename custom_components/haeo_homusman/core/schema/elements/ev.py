@@ -35,6 +35,7 @@ CONF_CAPACITY: Final = "capacity"
 CONF_ENERGY_PER_DISTANCE: Final = "energy_per_distance"
 CONF_CURRENT_SOC: Final = "current_soc"
 CONF_MIN_CHARGE_PERCENTAGE: Final = "min_charge_percentage"
+CONF_MAX_CHARGE_PERCENTAGE: Final = "max_charge_percentage"
 
 # Charging section field names
 CONF_MAX_CHARGE_RATE: Final = "max_charge_rate"
@@ -68,6 +69,7 @@ class VehicleConfig(TypedDict):
     energy_per_distance: EntityValue | ConstantValue
     current_soc: EntityValue
     min_charge_percentage: NotRequired[EntityValue | ConstantValue | NoneValue]
+    max_charge_percentage: NotRequired[EntityValue | ConstantValue | NoneValue]
 
 
 class VehicleData(TypedDict):
@@ -77,6 +79,7 @@ class VehicleData(TypedDict):
     energy_per_distance: float
     current_soc: float
     min_charge_percentage: NotRequired[NDArray[np.float64]]
+    max_charge_percentage: NotRequired[NDArray[np.float64]]
 
 
 # --- Charging section ---
@@ -182,6 +185,11 @@ class EvConfigSchema(ConnectedCommonConfig):
                     step=0.1,
                 ),
                 CONF_MIN_CHARGE_PERCENTAGE: FieldHint(
+                    output_type=OutputType.STATE_OF_CHARGE,
+                    time_series=True,
+                    boundaries=True,
+                ),
+                CONF_MAX_CHARGE_PERCENTAGE: FieldHint(
                     output_type=OutputType.STATE_OF_CHARGE,
                     time_series=True,
                     boundaries=True,
@@ -309,6 +317,7 @@ __all__ = [
     "CONF_MAX_CHARGE_RATE",
     "CONF_MAX_DISCHARGE_RATE",
     "CONF_MIN_CHARGE_PERCENTAGE",
+    "CONF_MAX_CHARGE_PERCENTAGE",
     "CONF_ODOMETER",
     "CONF_PUBLIC_CHARGING_PRICE",
     "CONF_TRIP_CALENDAR",

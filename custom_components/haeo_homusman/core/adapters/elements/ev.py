@@ -40,6 +40,7 @@ from custom_components.haeo_homusman.core.schema.elements.ev import (
     CONF_MAX_CHARGE_RATE,
     CONF_MAX_DISCHARGE_RATE,
     CONF_MIN_CHARGE_PERCENTAGE,
+    CONF_MAX_CHARGE_PERCENTAGE,
     CONF_ODOMETER,
     CONF_PUBLIC_CHARGING_PRICE,
     CONF_TRIP_DUE,
@@ -201,6 +202,8 @@ class EvAdapter:
         }
         if (min_ratio := vehicle.get(CONF_MIN_CHARGE_PERCENTAGE)) is not None:
             pack["min_charge"] = min_ratio * capacity
+        if (max_ratio := vehicle.get(CONF_MAX_CHARGE_PERCENTAGE)) is not None:
+            pack["max_charge"] = max_ratio * capacity
 
         trip = config.get(SECTION_TRIP, {})
         plugged_in = bool(charging[CONF_CONNECTED])

@@ -11,6 +11,7 @@ from custom_components.haeo_homusman.core.schema.elements.ev import (
     CONF_MAX_CHARGE_RATE,
     CONF_MAX_DISCHARGE_RATE,
     CONF_MIN_CHARGE_PERCENTAGE,
+    CONF_MAX_CHARGE_PERCENTAGE,
     CONF_ODOMETER,
     CONF_PUBLIC_CHARGING_PRICE,
     CONF_TRIP_CALENDAR,
@@ -35,7 +36,7 @@ class EvSubentryFlowHandler(ConnectedElementSubentryFlow):
     sections: ClassVar[tuple[SectionDefinition, ...]] = (
         SectionDefinition(
             key=SECTION_VEHICLE,
-            fields=(CONF_CAPACITY, CONF_ENERGY_PER_DISTANCE, CONF_CURRENT_SOC, CONF_MIN_CHARGE_PERCENTAGE),
+            fields=(CONF_CAPACITY, CONF_ENERGY_PER_DISTANCE, CONF_CURRENT_SOC, CONF_MIN_CHARGE_PERCENTAGE, CONF_MAX_CHARGE_PERCENTAGE),
             collapsed=False,
         ),
         SectionDefinition(

@@ -484,7 +484,8 @@
                 "capacity": "Battery capacity",
                 "current_soc": "Current state of charge",
                 "energy_per_distance": "Energy per distance",
-                "min_charge_percentage": "Min charge level"
+                "min_charge_percentage": "Min charge level",
+                "max_charge_percentage": "Max charge level (optional)"
               },
               "name": "Vehicle"
             }
